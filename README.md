@@ -10,7 +10,9 @@ Die Datei `index.html` in einem aktuellen Browser öffnen. Eine Installation ode
 2. Das Spiel starten und die Aufgaben lösen.
 3. Nach zehn Sprüngen erreicht das Tier das Ziel und die Stoppuhr hält an.
 
-Die Aufgaben stammen aus den Einmaleinsreihen von 1 bis 10. Die Fehlversuche werden während des Spiels gezählt.
+Die Aufgaben stammen aus den Einmaleinsreihen von 1 bis 10. Die Fehlversuche werden während des Spiels gezählt. Pro Runde bleiben maximal drei Minuten; in den letzten zehn Sekunden blinkt die Stoppuhr. Läuft die Zeit ab, endet die Runde ohne Ranglisteneintrag.
+
+Bei jedem Sprung sagt das Häschen „Hopp!“ und die Rennmaus „Pieps!“. Am Ziel feiert das Tier mit bunten Wölkchen und einem Geräusch. Dafür muss die Tonausgabe des Geräts eingeschaltet sein. Die Tierstimmen verwenden die Sprachsynthese des Browsers; je nach Gerät muss eine deutsche Stimme verfügbar sein.
 
 ## Rangliste
 

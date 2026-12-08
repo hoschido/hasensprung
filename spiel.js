@@ -1,6 +1,7 @@
 "use strict";
 
 const goal = 10;
+const timeLimit = 3 * 60 * 1000;
 const question = document.querySelector("#question");
 const answer = document.querySelector("#answer");
 const form = document.querySelector("#answer-form");
@@ -14,12 +15,15 @@ const animals = document.querySelectorAll('input[name="animal"]');
 const playerName = document.querySelector("#player-name");
 const mistakesText = document.querySelector("#mistakes");
 const fireworks = document.querySelector("#fireworks");
+const soundStatus = document.querySelector("#sound-status");
 const leaderboardStatus = document.querySelector("#leaderboard-status");
 const leaderboardTable = document.querySelector("#leaderboard-table");
 const leaderboardBody = document.querySelector("#leaderboard-body");
 const feedback = document.querySelector("#feedback");
 const challengeHint = document.querySelector("#challenge-hint");
 const time = document.querySelector("#time");
+const stopwatch = document.querySelector("#stopwatch");
+const timerCaption = document.querySelector("#timer-caption");
 const secondHand = document.querySelector("#second-hand");
 const minuteHand = document.querySelector("#minute-hand");
 
@@ -33,6 +37,8 @@ let mistakes = 0;
 let currentName = "";
 let currentAnimal = "rabbit";
 let fireworksTimer = null;
+let soundContext = null;
+let currentSpeech = null;
 const leaderboardKey = "hasensprung-top10";
 
 function formatTime(tenths) {
@@ -49,6 +55,43 @@ function updateTime(elapsed) {
   );
   secondHand.style.transform = `rotate(${elapsed / 1000 * 6}deg)`;
   minuteHand.style.transform = `rotate(${elapsed / 60000 * 6}deg)`;
+}
+
+function stopGame() {
+  playing = false;
+  clearInterval(timer);
+  answer.disabled = true;
+  submitButton.disabled = true;
+  startButton.disabled = false;
+  startButton.textContent = "Nochmal spielen ↗";
+  setSetupDisabled(false);
+  stopwatch.classList.remove("warning");
+}
+
+function timeOut() {
+  stopGame();
+  updateTime(timeLimit);
+  timerCaption.textContent = "Die Zeit ist um";
+  challengeHint.textContent = "Die drei Minuten sind vorbei.";
+  showFeedback("Die Zeit ist um! Versuche es einfach noch einmal.", "error");
+  startButton.focus();
+}
+
+function tick() {
+  const elapsed = performance.now() - startedAt;
+  if (elapsed >= timeLimit) {
+    timeOut();
+    return;
+  }
+  updateTime(elapsed);
+  if (elapsed >= timeLimit - 10000) {
+    if (!stopwatch.classList.contains("warning")) {
+      stopwatch.style.animationDelay = `-${elapsed % 1000}ms`;
+      stopwatch.classList.add("warning");
+    }
+    const remaining = Math.ceil((timeLimit - elapsed) / 1000);
+    timerCaption.textContent = `Noch ${remaining} ${remaining === 1 ? "Sekunde" : "Sekunden"}!`;
+  }
 }
 
 function readLeaderboard() {
@@ -137,6 +180,109 @@ function showFeedback(message, kind = "") {
   feedback.className = `feedback ${kind}`.trim();
 }
 
+function stopHopSpeech() {
+  if (currentSpeech) {
+    currentSpeech = null;
+    window.speechSynthesis.cancel();
+  }
+}
+
+function speakHop() {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    soundStatus.textContent = "Dieser Browser unterstützt die Tierstimme leider nicht.";
+    return;
+  }
+  stopHopSpeech();
+  try {
+    const speech = new SpeechSynthesisUtterance(currentAnimal === "rabbit" ? "Hopp!" : "Pieps!");
+    speech.lang = "de-DE";
+    speech.pitch = currentAnimal === "rabbit" ? 1.1 : 1.5;
+    speech.rate = 1.2;
+    speech.onend = () => {
+      if (currentSpeech === speech) currentSpeech = null;
+    };
+    speech.onerror = () => {
+      if (currentSpeech === speech) {
+        currentSpeech = null;
+        soundStatus.textContent = "Die Tierstimme konnte nicht abgespielt werden.";
+      }
+    };
+    currentSpeech = speech;
+    window.speechSynthesis.speak(speech);
+  } catch (error) {
+    currentSpeech = null;
+    soundStatus.textContent = "Die Tierstimme konnte nicht abgespielt werden.";
+  }
+}
+
+function closeVictorySound() {
+  const context = soundContext;
+  soundContext = null;
+  if (context && context.state !== "closed") {
+    context.close().catch(() => {
+      soundStatus.textContent = "Die Tonausgabe konnte nicht beendet werden.";
+    });
+  }
+}
+
+function playVictorySound() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) {
+    soundStatus.textContent = "Dieser Browser unterstützt den Ton leider nicht.";
+    return;
+  }
+  try {
+    const context = new AudioContext();
+    soundContext = context;
+    const start = context.currentTime + 0.65;
+    const end = start + 1.5;
+    const voice = context.createOscillator();
+    const wobble = context.createOscillator();
+    const pitchDepth = context.createGain();
+    const tremoloDepth = context.createGain();
+    const tremolo = context.createGain();
+    const filter = context.createBiquadFilter();
+    const volume = context.createGain();
+
+    voice.type = "sawtooth";
+    voice.frequency.setValueAtTime(135, start);
+    voice.frequency.exponentialRampToValueAtTime(65, end);
+    wobble.frequency.setValueAtTime(24, start);
+    wobble.frequency.linearRampToValueAtTime(12, end);
+    pitchDepth.gain.value = 25;
+    tremoloDepth.gain.value = 0.18;
+    tremolo.gain.value = 0.32;
+    filter.type = "lowpass";
+    filter.frequency.value = 650;
+    volume.gain.setValueAtTime(0, start);
+    volume.gain.linearRampToValueAtTime(0.3, start + 0.08);
+    volume.gain.setValueAtTime(0.3, end - 0.2);
+    volume.gain.linearRampToValueAtTime(0, end);
+
+    wobble.connect(pitchDepth).connect(voice.frequency);
+    wobble.connect(tremoloDepth).connect(tremolo.gain);
+    voice.connect(filter).connect(tremolo).connect(volume).connect(context.destination);
+    voice.start(start);
+    wobble.start(start);
+    voice.stop(end);
+    wobble.stop(end);
+    voice.addEventListener("ended", () => {
+      if (soundContext === context) closeVictorySound();
+    });
+    if (context.state === "suspended") {
+      context.resume().catch(() => {
+        if (soundContext === context) {
+          soundStatus.textContent = "Der Ton konnte nicht abgespielt werden.";
+          closeVictorySound();
+        }
+      });
+    }
+  } catch (error) {
+    soundStatus.textContent = "Der Ton konnte nicht abgespielt werden.";
+    closeVictorySound();
+  }
+}
+
 function startGame() {
   const name = playerName.value.trim();
   if (!name) {
@@ -146,7 +292,13 @@ function startGame() {
   }
   clearInterval(timer);
   clearTimeout(fireworksTimer);
+  stopHopSpeech();
+  closeVictorySound();
+  soundStatus.textContent = "";
   fireworks.hidden = true;
+  rabbitPosition.classList.remove("victory");
+  stopwatch.classList.remove("warning");
+  timerCaption.textContent = "Maximal 3 Minuten";
   progress = 0;
   mistakes = 0;
   mistakesText.textContent = "0";
@@ -158,17 +310,22 @@ function startGame() {
   updateTime(0);
   answer.disabled = false;
   submitButton.disabled = false;
-  startButton.textContent = "Neu starten ↗";
+  startButton.disabled = true;
   challengeHint.textContent = "Wie lautet das Ergebnis?";
   showFeedback("Los geht’s! Du schaffst das.");
   startedAt = performance.now();
-  timer = setInterval(() => updateTime(performance.now() - startedAt), 100);
+  timer = setInterval(tick, 100);
   nextQuestion();
 }
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!playing) return;
+  const elapsed = performance.now() - startedAt;
+  if (elapsed >= timeLimit) {
+    timeOut();
+    return;
+  }
   if (answer.value === "" || !answer.validity.valid) {
     showFeedback("Bitte gib eine ganze Zahl zwischen 0 und 100 ein.", "error");
     answer.focus();
@@ -185,25 +342,23 @@ form.addEventListener("submit", (event) => {
   updateProgress();
   const animal = currentAnimal === "rabbit" ? rabbit : mouse;
   animal.classList.remove("hop");
-  void animal.offsetWidth;
+  animal.getBoundingClientRect();
   animal.classList.add("hop");
+  speakHop();
 
   if (progress === goal) {
-    playing = false;
-    clearInterval(timer);
-    const elapsed = performance.now() - startedAt;
+    stopGame();
     updateTime(elapsed);
-    answer.disabled = true;
-    submitButton.disabled = true;
-    setSetupDisabled(false);
+    timerCaption.textContent = "Geschafft!";
     challengeHint.textContent = currentAnimal === "rabbit" ? "Das Häschen ist am Ziel!" : "Die Rennmaus ist am Ziel!";
+    rabbitPosition.classList.add("victory");
+    playVictorySound();
     fireworks.hidden = false;
     fireworksTimer = setTimeout(() => { fireworks.hidden = true; }, 4000);
     const saved = saveResult(Math.floor(elapsed / 100));
     showFeedback(saved
       ? "Geschafft! Du hast dein Tier ins Ziel gebracht. Super gemacht!"
       : "Geschafft! Dein Ergebnis konnte leider nicht gespeichert werden.", saved ? "success" : "error");
-    startButton.textContent = "Nochmal spielen ↗";
     startButton.focus();
     return;
   }
