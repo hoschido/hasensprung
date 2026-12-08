@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5e9">
+  <title>Hasensprung · Das kleine 1×1</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="spiel.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Hasensprung Startseite">
+        <span class="brand-icon" aria-hidden="true">✳</span>
+        <span>hasensprung<span class="brand-dot">.</span></span>
+      </a>
+      <span class="top-tag">DAS KLEINE 1×1 <span aria-hidden="true">✦</span></span>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span aria-hidden="true">✳</span> AUF DIE PLÄTZE, FERTIG, HOPP!</p>
+        <h1>Mit Köpfchen<br><em>ans Ziel.</em></h1>
+        <p class="intro-copy">Hilf deinem kleinen Tier über die Wiese. Jede richtige Antwort bringt es seinem Ziel ein Stück näher!</p>
+      </div>
+      <div class="intro-note"><span aria-hidden="true">✽</span> Zusammen schaffen<br>wir das!</div>
+    </section>
+
+    <section class="game" aria-label="Das Einmaleins-Spiel">
+      <div class="game-heading">
+        <div>
+          <p class="section-label"><span class="status-dot"></span> DEIN ABENTEUER</p>
+          <h2>Auf die Wiese, fertig, los!</h2>
+        </div>
+        <div class="progress-label"><span id="progress-text">0 von 10</span><small>SPRÜNGE GESCHAFFT</small></div>
+      </div>
+
+      <div class="player-setup">
+        <div class="player-name">
+          <label class="section-label" for="player-name">DEIN NAME</label>
+          <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Wie heißt du?">
+        </div>
+        <fieldset class="animal-choice">
+          <legend class="section-label">WÄHLE DEIN TIER</legend>
+          <label><input type="radio" name="animal" value="rabbit" checked> <span>🐰 Häschen</span></label>
+          <label><input type="radio" name="animal" value="mouse"> <span>🐭 Rennmaus</span></label>
+        </fieldset>
+      </div>
+
+      <div class="landscape" aria-label="Dein Tier springt zum Ziel">
+        <div class="sun" aria-hidden="true"></div>
+        <div class="cloud cloud-one" aria-hidden="true"></div>
+        <div class="cloud cloud-two" aria-hidden="true"></div>
+        <div class="hill hill-back" aria-hidden="true"></div>
+        <div class="hill hill-front" aria-hidden="true"></div>
+        <div class="landscape-caption" aria-hidden="true">KLEINE SCHRITTE, GROSSES ZIEL <span>✦</span></div>
+        <div class="trail" aria-hidden="true">
+          <span class="trail-start">START</span>
+          <span class="trail-end">ZIEL</span>
+          <div class="trail-line"></div>
+          <div class="flag"><span>★</span></div>
+          <div class="fireworks" id="fireworks" aria-hidden="true" hidden>
+            <span>✦</span><span>✷</span><span>✦</span>
+          </div>
+          <div class="rabbit-position" id="rabbit-position">
+            <svg class="rabbit" id="rabbit" viewBox="0 0 112 112" role="img" aria-label="Hase">
+              <ellipse cx="57" cy="104" rx="33" ry="5" fill="#66835f" opacity=".22"/>
+              <ellipse cx="39" cy="29" rx="9" ry="27" transform="rotate(-17 39 29)" fill="#f8f3e7" stroke="#836d60" stroke-width="2.5"/>
+              <ellipse cx="65" cy="27" rx="9" ry="26" transform="rotate(12 65 27)" fill="#f8f3e7" stroke="#836d60" stroke-width="2.5"/>
+              <ellipse cx="39" cy="28" rx="3.5" ry="17" transform="rotate(-17 39 28)" fill="#eab6a7"/>
+              <ellipse cx="65" cy="26" rx="3.5" ry="16" transform="rotate(12 65 26)" fill="#eab6a7"/>
+              <circle cx="27" cy="78" r="13" fill="#fffaf0" stroke="#836d60" stroke-width="2.5"/>
+              <ellipse cx="53" cy="79" rx="27" ry="24" fill="#f8f3e7" stroke="#836d60" stroke-width="2.5"/>
+              <ellipse cx="52" cy="91" rx="14" ry="10" fill="#eae1d2"/>
+              <circle cx="57" cy="48" r="24" fill="#fffaf0" stroke="#836d60" stroke-width="2.5"/>
+              <circle cx="49" cy="46" r="2.6" fill="#51443e"/>
+              <circle cx="66" cy="46" r="2.6" fill="#51443e"/>
+              <ellipse cx="57.5" cy="53" rx="3.5" ry="2.5" fill="#db9a90"/>
+              <path d="M57.5 55.5c0 3-3 4-5 2m5-2c0 3 3 4 5 2" fill="none" stroke="#836d60" stroke-width="1.5" stroke-linecap="round"/>
+              <ellipse cx="43" cy="60" rx="5" ry="2.5" fill="#efc1b2" opacity=".8"/>
+              <ellipse cx="72" cy="60" rx="5" ry="2.5" fill="#efc1b2" opacity=".8"/>
+              <ellipse cx="39" cy="98" rx="12" ry="5" fill="#fffaf0" stroke="#836d60" stroke-width="2"/>
+              <ellipse cx="69" cy="98" rx="12" ry="5" fill="#fffaf0" stroke="#836d60" stroke-width="2"/>
+            </svg>
+            <svg class="rabbit" id="mouse" viewBox="0 0 112 112" role="img" aria-label="Rennmaus" hidden>
+              <ellipse cx="57" cy="104" rx="33" ry="5" fill="#66835f" opacity=".22"/>
+              <path d="M29 82C8 88 9 102 20 101" fill="none" stroke="#b78576" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="52" cy="80" rx="27" ry="24" fill="#d2a777" stroke="#836d60" stroke-width="2.5"/>
+              <ellipse cx="52" cy="91" rx="15" ry="10" fill="#f3e4cb"/>
+              <circle cx="39" cy="32" r="13" fill="#d2a777" stroke="#836d60" stroke-width="2.5"/>
+              <circle cx="71" cy="32" r="13" fill="#d2a777" stroke="#836d60" stroke-width="2.5"/>
+              <circle cx="39" cy="32" r="7" fill="#eab6a7"/>
+              <circle cx="71" cy="32" r="7" fill="#eab6a7"/>
+              <circle cx="55" cy="49" r="23" fill="#deb98e" stroke="#836d60" stroke-width="2.5"/>
+              <circle cx="47" cy="46" r="2.6" fill="#51443e"/>
+              <circle cx="64" cy="46" r="2.6" fill="#51443e"/>
+              <ellipse cx="55.5" cy="54" rx="3.5" ry="2.5" fill="#c77f79"/>
+              <path d="M55.5 56.5c0 3-3 4-5 2m5-2c0 3 3 4 5 2M42 54l-9-2m9 6-9 2m35-6 9-2m-9 6 9 2" fill="none" stroke="#836d60" stroke-width="1.5" stroke-linecap="round"/>
+              <ellipse cx="39" cy="98" rx="12" ry="5" fill="#f3e4cb" stroke="#836d60" stroke-width="2"/>
+              <ellipse cx="69" cy="98" rx="12" ry="5" fill="#f3e4cb" stroke="#836d60" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+        <span class="flower flower-one" aria-hidden="true">✿</span>
+        <span class="flower flower-two" aria-hidden="true">✿</span>
+        <span class="flower flower-three" aria-hidden="true">✿</span>
+      </div>
+
+      <div class="play-area">
+        <div class="challenge">
+          <div class="challenge-top">
+            <div class="number-badge" aria-hidden="true">✳</div>
+            <div><p class="section-label">DEINE AUFGABE</p><p class="challenge-hint" id="challenge-hint">Bereit für eine kleine Rechenreise?</p></div>
+          </div>
+          <form id="answer-form">
+            <div class="equation">
+              <span id="question">? × ?</span><span class="equals">=</span>
+              <label class="sr-only" for="answer">Deine Antwort</label>
+              <input id="answer" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="?" autocomplete="off" disabled>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button-primary" id="submit-button" disabled>Antwort prüfen <span aria-hidden="true">→</span></button>
+              <button type="button" class="button button-start" id="start-button">Spiel starten <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+          <p class="feedback" id="feedback" aria-live="polite">Drücke auf „Spiel starten“ und schon geht’s los!</p>
+          <p class="mistakes">Fehlversuche: <strong id="mistakes">0</strong></p>
+        </div>
+
+        <aside class="timer-card" aria-label="Stoppuhr">
+          <p class="section-label">DEINE ZEIT</p>
+          <div class="stopwatch" aria-hidden="true">
+            <div class="watch-face">
+              <span class="watch-tick tick-12"></span><span class="watch-tick tick-3"></span>
+              <span class="watch-tick tick-6"></span><span class="watch-tick tick-9"></span>
+              <span class="watch-hand minute-hand" id="minute-hand"></span>
+              <span class="watch-hand second-hand" id="second-hand"></span>
+              <span class="watch-pin"></span>
+            </div>
+          </div>
+          <p class="time" id="time">00:00<span>.0</span></p>
+          <p class="timer-caption">Zeit für dein Abenteuer</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="leaderboard" aria-labelledby="leaderboard-title">
+      <div class="leaderboard-heading">
+        <div><p class="section-label">KLEINE RECHENPROFIS</p><h2 id="leaderboard-title">Die Top 10 <span aria-hidden="true">✦</span></h2></div>
+        <p>Die schnellste Zeit gewinnt. Bei Gleichstand zählen die Fehlversuche.</p>
+      </div>
+      <p class="leaderboard-status" id="leaderboard-status" aria-live="polite"></p>
+      <table id="leaderboard-table" hidden>
+        <thead><tr><th scope="col">Platz</th><th scope="col">Name</th><th scope="col">Zeit</th><th scope="col">Fehlversuche</th></tr></thead>
+        <tbody id="leaderboard-body"></tbody>
+      </table>
+      <p class="leaderboard-note">Die Ergebnisse werden nur in diesem Browser auf diesem Gerät gespeichert.</p>
+    </section>
+
+    <footer><span>MIT <span class="heart">♥</span> ZUM LERNEN GEMACHT</span><span>Jeder Sprung zählt. <span aria-hidden="true">✳</span></span></footer>
+  </main>
+</body>
+</html>
