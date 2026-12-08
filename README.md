@@ -16,4 +16,4 @@ Bei jedem Sprung sagt das Häschen „Hopp!“ und die Rennmaus „Pieps!“. Am
 
 ## Rangliste
 
-Die zehn schnellsten Ergebnisse werden im lokalen Speicher des Browsers auf dem jeweiligen Gerät gespeichert. Bei gleicher angezeigter Zeit entscheiden die Fehlversuche. Die Rangliste wird nicht zwischen Browsern oder Geräten synchronisiert und kann beim Löschen der Browserdaten verloren gehen.
+Die zehn schnellsten Ergebnisse werden im lokalen Speicher des Browsers auf dem jeweiligen Gerät gespeichert. Bei gleicher angezeigter Zeit entscheiden die Fehlversuche. Neue Ergebnisse erhalten Datum und Uhrzeit des Geräts; bei älteren Ergebnissen ist das Datum unbekannt. Die Rangliste wird nicht zwischen Browsern oder Geräten synchronisiert und kann beim Löschen der Browserdaten verloren gehen.

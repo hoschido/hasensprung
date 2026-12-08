@@ -160,6 +160,7 @@ h2 { font-size: 21px; letter-spacing: -.5px; margin: 6px 0 0; }
 .leaderboard th { color: #97a69a; font-size: 10px; letter-spacing: .5px; }
 .leaderboard th, .leaderboard td { padding: 10px 8px; border-bottom: 1px solid #edf1eb; }
 .leaderboard td:nth-child(2) { overflow-wrap: anywhere; }
+.leaderboard-date { display: block; margin-top: 3px; color: #788b7d; font-size: 10px; }
 .leaderboard-note { margin: 16px 0 0; }
 footer { display: flex; justify-content: space-between; gap: 12px; padding: 26px 2px 32px; color: #a1afa2; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
 footer .heart { color: #df987f; } footer span:last-child { letter-spacing: 0; font-size: 11px; font-weight: 400; }

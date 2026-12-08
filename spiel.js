@@ -106,7 +106,8 @@ function readLeaderboard() {
   if (!Array.isArray(entries) || !entries.every(entry =>
     entry && typeof entry.name === "string" && entry.name.trim().length > 0 &&
     entry.name.length <= 24 && Number.isSafeInteger(entry.tenths) && entry.tenths >= 0 &&
-    Number.isSafeInteger(entry.mistakes) && entry.mistakes >= 0
+    Number.isSafeInteger(entry.mistakes) && entry.mistakes >= 0 &&
+    (entry.playedAt === undefined || (typeof entry.playedAt === "string" && !Number.isNaN(Date.parse(entry.playedAt))))
   )) {
     leaderboardStatus.textContent = "Die gespeicherte Rangliste ist beschädigt und wird nicht überschrieben.";
     return null;
@@ -120,11 +121,24 @@ function renderLeaderboard(entries) {
   leaderboardStatus.textContent = entries.length ? "" : "Noch keine Ergebnisse. Wer schafft es als Erstes ins Ziel?";
   entries.forEach((entry, index) => {
     const row = document.createElement("tr");
-    for (const value of [index + 1, entry.name, formatTime(entry.tenths), entry.mistakes]) {
+    [index + 1, entry.name, formatTime(entry.tenths), entry.mistakes].forEach((value, column) => {
       const cell = document.createElement("td");
       cell.textContent = String(value);
+      if (column === 1) {
+        const date = document.createElement(entry.playedAt ? "time" : "span");
+        date.className = "leaderboard-date";
+        if (entry.playedAt) {
+          date.dateTime = entry.playedAt;
+          date.textContent = new Intl.DateTimeFormat("de-DE", {
+            day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+          }).format(new Date(entry.playedAt));
+        } else {
+          date.textContent = "Datum unbekannt";
+        }
+        cell.append(date);
+      }
       row.append(cell);
-    }
+    });
     leaderboardBody.append(row);
   });
 }
@@ -132,7 +146,7 @@ function renderLeaderboard(entries) {
 function saveResult(tenths) {
   const entries = readLeaderboard();
   if (entries === null) return false;
-  entries.push({ name: currentName, tenths, mistakes });
+  entries.push({ name: currentName, tenths, mistakes, playedAt: new Date().toISOString() });
   entries.sort((a, b) => a.tenths - b.tenths || a.mistakes - b.mistakes);
   const best = entries.slice(0, 10);
   try {
