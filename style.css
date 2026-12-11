@@ -85,11 +85,14 @@ h2 { font-size: 21px; letter-spacing: -.5px; margin: 6px 0 0; }
 .rabbit-position.hit .comic-bam { animation: bam .65s ease-out; }
 @keyframes hammer-strike { 0% { opacity: 0; transform: rotate(-55deg); } 15% { opacity: 1; } 35% { opacity: 1; transform: rotate(15deg); } 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes bam { 0%, 25% { opacity: 0; transform: scale(.4); } 35%, 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
-.rabbit-position.victory .rabbit:not([hidden]) { animation: hop .65s ease-in-out, takeoff 2.7s .65s ease-in-out forwards; }
-@keyframes takeoff {
-  0%, 100% { transform: translate(0, 0) rotate(0); }
-  40%, 55% { transform: translate(8px, -75px) rotate(10deg); }
+.rabbit-position.victory { animation: return-flight 1.5s .65s linear forwards; }
+@keyframes return-flight {
+  0% { left: 100%; transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -75px); }
+  100% { left: 0%; transform: translate(-50%, 0); }
 }
+.rabbit-position.victory .rabbit:not([hidden]) { transform-origin: center; animation: hop .65s ease-in-out, backflips 1.5s .65s linear forwards; }
+@keyframes backflips { from { transform: rotate(0); } to { transform: rotate(-1080deg); } }
 .rainbow { position: absolute; left: 14px; bottom: 22px; pointer-events: none; }
 .rainbow span { position: absolute; width: 22px; height: 14px; border-radius: 50%; opacity: 0; background: var(--color); }
 .rainbow span::before, .rainbow span::after { content: ""; position: absolute; bottom: 4px; border-radius: 50%; background: inherit; }
@@ -195,6 +198,7 @@ footer .heart { color: #df987f; } footer span:last-child { letter-spacing: 0; fo
 }
 @media (prefers-reduced-motion: reduce) {
   .rabbit-position { transition: none; }
+  .rabbit-position.victory { animation: none; left: 0; }
   .rabbit.hop, .rabbit-position.hit .rabbit:not([hidden]), .rabbit-position.hit .comic-hammer, .rabbit-position.hit .comic-bam, .rabbit-position.victory .rabbit:not([hidden]), .rabbit-position.victory .rainbow span, .fireworks span, .stopwatch.warning { animation: none; }
   .rabbit-position.hit .comic-hammer, .rabbit-position.hit .comic-bam { opacity: 1; }
   .rabbit-position.victory .rainbow span { opacity: .85; transform: translate(var(--x), var(--y)); }

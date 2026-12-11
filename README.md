@@ -12,7 +12,7 @@ Die Datei `index.html` in einem aktuellen Browser öffnen. Eine Installation ode
 
 Die Multiplikationsaufgaben stammen aus den Einmaleinsreihen von 1 bis 10. Bei der Addition sind die Summen höchstens 100. Die Fehlversuche werden während des Spiels gezählt. Pro Runde bleiben maximal drei Minuten; in den letzten zehn Sekunden blinkt die Stoppuhr. Läuft die Zeit ab, endet die Runde ohne Ranglisteneintrag.
 
-Beim Vorwärtssprung sagt das Häschen „Hopp!“, die Rennmaus „Pieps!“, der Dinosaurier brüllt und der Gepard faucht. Am Ziel feiert das Tier mit bunten Wölkchen und einem Geräusch. Dafür muss die Tonausgabe des Geräts eingeschaltet sein. Die Tierstimmen verwenden die Sprachsynthese des Browsers; je nach Gerät muss eine deutsche Stimme verfügbar sein.
+Beim Vorwärtssprung sagt das Häschen „Hopp!“, die Rennmaus „Pieps!“, der Dinosaurier brüllt und der Gepard faucht. Am Ziel feiert das Tier mit bunten Wölkchen und einem Geräusch und fliegt mit Rückwärtssaltos zum Start zurück. Dafür muss die Tonausgabe des Geräts eingeschaltet sein. Die Tierstimmen verwenden die Sprachsynthese des Browsers; je nach Gerät muss eine deutsche Stimme verfügbar sein.
 
 ## Rangliste
 
