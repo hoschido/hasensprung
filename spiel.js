@@ -18,6 +18,7 @@ const operations = document.querySelectorAll('input[name="operation"]');
 const rankings = document.querySelectorAll('input[name="ranking"]');
 const animalFigures = { rabbit, mouse, dinosaur, cheetah };
 const animalNames = { rabbit: "Das Häschen", mouse: "Die Rennmaus", dinosaur: "Der Dinosaurier", cheetah: "Der Gepard" };
+const animalLabels = { rabbit: "Häschen", mouse: "Rennmaus", dinosaur: "Dinosaurier", cheetah: "Gepard" };
 const playerName = document.querySelector("#player-name");
 const mistakesText = document.querySelector("#mistakes");
 const fireworks = document.querySelector("#fireworks");
@@ -25,6 +26,7 @@ const soundStatus = document.querySelector("#sound-status");
 const leaderboardStatus = document.querySelector("#leaderboard-status");
 const leaderboardTable = document.querySelector("#leaderboard-table");
 const leaderboardBody = document.querySelector("#leaderboard-body");
+const clearLeaderboardButton = document.querySelector("#clear-leaderboard");
 const feedback = document.querySelector("#feedback");
 const challengeHint = document.querySelector("#challenge-hint");
 const time = document.querySelector("#time");
@@ -82,6 +84,7 @@ function updateTime(elapsed) {
 
 function stopGame() {
   playing = false;
+  document.body.classList.remove("playing");
   clearInterval(timer);
   answer.disabled = true;
   submitButton.disabled = true;
@@ -148,6 +151,8 @@ function renderLeaderboard(entries) {
       const cell = document.createElement("td");
       cell.textContent = String(value);
       if (column === 1) {
+        const animal = Object.hasOwn(animalLabels, entry.animal) ? animalLabels[entry.animal] : "Tier unbekannt";
+        cell.textContent = `${entry.name} (${animal})`;
         const date = document.createElement(entry.playedAt ? "time" : "span");
         date.className = "leaderboard-date";
         if (entry.playedAt) {
@@ -172,7 +177,7 @@ function saveResult(tenths) {
   leaderboardTable.hidden = true;
   const entries = readLeaderboard(currentOperation);
   if (entries === null) return false;
-  entries.push({ name: currentName, tenths, mistakes, playedAt: new Date().toISOString() });
+  entries.push({ name: currentName, animal: currentAnimal, tenths, mistakes, playedAt: new Date().toISOString() });
   entries.sort((a, b) => a.tenths - b.tenths || a.mistakes - b.mistakes);
   const best = entries.slice(0, 10);
   try {
@@ -401,6 +406,7 @@ function startGame() {
   currentAnimal = document.querySelector('input[name="animal"]:checked').value;
   currentOperation = document.querySelector('input[name="operation"]:checked').value;
   playing = true;
+  document.body.classList.add("playing");
   setSetupDisabled(true);
   updateProgress();
   updateTime(0);
@@ -411,6 +417,7 @@ function startGame() {
   showFeedback("Los geht’s! Du schaffst das.");
   startedAt = performance.now();
   timer = setInterval(tick, 100);
+  if (window.matchMedia("(max-width: 650px)").matches) window.scrollTo(0, 0);
   nextQuestion();
 }
 
@@ -480,4 +487,17 @@ operations.forEach(operation => operation.addEventListener("change", () => {
   showRanking(operation.value);
 }));
 rankings.forEach(ranking => ranking.addEventListener("change", () => showRanking(ranking.value)));
+clearLeaderboardButton.addEventListener("click", () => {
+  const operation = document.querySelector('input[name="ranking"]:checked').value;
+  const label = operation === "add" ? "Addition" : "Multiplikation";
+  if (!window.confirm(`Die Bestenliste für ${label} auf diesem Gerät wirklich löschen? Das lässt sich nicht rückgängig machen.`)) return;
+  try {
+    localStorage.removeItem(keyForOperation(operation));
+  } catch (error) {
+    leaderboardStatus.textContent = "Die Rangliste konnte nicht gelöscht werden. Bitte prüfe die Speichereinstellungen deines Browsers.";
+    return;
+  }
+  renderLeaderboard([]);
+  leaderboardStatus.textContent = `Die Bestenliste für ${label} wurde gelöscht.`;
+});
 showRanking("multiply");
