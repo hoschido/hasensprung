@@ -11,7 +11,13 @@ const progressText = document.querySelector("#progress-text");
 const rabbitPosition = document.querySelector("#rabbit-position");
 const rabbit = document.querySelector("#rabbit");
 const mouse = document.querySelector("#mouse");
+const dinosaur = document.querySelector("#dinosaur");
+const cheetah = document.querySelector("#cheetah");
 const animals = document.querySelectorAll('input[name="animal"]');
+const operations = document.querySelectorAll('input[name="operation"]');
+const rankings = document.querySelectorAll('input[name="ranking"]');
+const animalFigures = { rabbit, mouse, dinosaur, cheetah };
+const animalNames = { rabbit: "Das Häschen", mouse: "Die Rennmaus", dinosaur: "Der Dinosaurier", cheetah: "Der Gepard" };
 const playerName = document.querySelector("#player-name");
 const mistakesText = document.querySelector("#mistakes");
 const fireworks = document.querySelector("#fireworks");
@@ -36,10 +42,27 @@ let playing = false;
 let mistakes = 0;
 let currentName = "";
 let currentAnimal = "rabbit";
+let currentOperation = "multiply";
 let fireworksTimer = null;
+let impactTimer = null;
 let soundContext = null;
 let currentSpeech = null;
 const leaderboardKey = "hasensprung-top10";
+const additionLeaderboardKey = "hasensprung-top10-addition";
+
+function keyForOperation(operation) {
+  return operation === "add" ? additionLeaderboardKey : leaderboardKey;
+}
+
+function showRanking(operation) {
+  const entries = readLeaderboard(operation);
+  leaderboardBody.replaceChildren();
+  leaderboardTable.hidden = true;
+  if (entries !== null) {
+    entries.sort((a, b) => a.tenths - b.tenths || a.mistakes - b.mistakes);
+    renderLeaderboard(entries.slice(0, 10));
+  }
+}
 
 function formatTime(tenths) {
   const minutes = Math.floor(tenths / 600);
@@ -94,10 +117,10 @@ function tick() {
   }
 }
 
-function readLeaderboard() {
+function readLeaderboard(operation) {
   let entries;
   try {
-    const stored = localStorage.getItem(leaderboardKey);
+    const stored = localStorage.getItem(keyForOperation(operation));
     entries = stored === null ? [] : JSON.parse(stored);
   } catch (error) {
     leaderboardStatus.textContent = "Die Rangliste konnte nicht gelesen werden. Bitte prüfe die Speichereinstellungen deines Browsers.";
@@ -144,13 +167,16 @@ function renderLeaderboard(entries) {
 }
 
 function saveResult(tenths) {
-  const entries = readLeaderboard();
+  document.querySelector(`input[name="ranking"][value="${currentOperation}"]`).checked = true;
+  leaderboardBody.replaceChildren();
+  leaderboardTable.hidden = true;
+  const entries = readLeaderboard(currentOperation);
   if (entries === null) return false;
   entries.push({ name: currentName, tenths, mistakes, playedAt: new Date().toISOString() });
   entries.sort((a, b) => a.tenths - b.tenths || a.mistakes - b.mistakes);
   const best = entries.slice(0, 10);
   try {
-    localStorage.setItem(leaderboardKey, JSON.stringify(best));
+    localStorage.setItem(keyForOperation(currentOperation), JSON.stringify(best));
   } catch (error) {
     leaderboardStatus.textContent = "Das Ergebnis konnte nicht gespeichert werden. Bitte prüfe die Speichereinstellungen deines Browsers.";
     return false;
@@ -161,25 +187,32 @@ function saveResult(tenths) {
 
 function selectAnimal() {
   const chosen = document.querySelector('input[name="animal"]:checked').value;
-  rabbit.toggleAttribute("hidden", chosen !== "rabbit");
-  mouse.toggleAttribute("hidden", chosen !== "mouse");
+  Object.entries(animalFigures).forEach(([name, figure]) => {
+    figure.toggleAttribute("hidden", chosen !== name);
+  });
 }
 
 function setSetupDisabled(disabled) {
   playerName.disabled = disabled;
   animals.forEach(animal => { animal.disabled = disabled; });
+  operations.forEach(operation => { operation.disabled = disabled; });
 }
 
 function nextQuestion() {
   let nextLeft;
   let nextRight;
   do {
-    nextLeft = Math.floor(Math.random() * 10) + 1;
-    nextRight = Math.floor(Math.random() * 10) + 1;
+    if (currentOperation === "add") {
+      nextLeft = Math.floor(Math.random() * 101);
+      nextRight = Math.floor(Math.random() * (101 - nextLeft));
+    } else {
+      nextLeft = Math.floor(Math.random() * 10) + 1;
+      nextRight = Math.floor(Math.random() * 10) + 1;
+    }
   } while (nextLeft === left && nextRight === right);
   left = nextLeft;
   right = nextRight;
-  question.textContent = `${left} × ${right}`;
+  question.textContent = `${left} ${currentOperation === "add" ? "+" : "×"} ${right}`;
   answer.value = "";
   answer.focus();
 }
@@ -202,6 +235,10 @@ function stopHopSpeech() {
 }
 
 function speakHop() {
+  if (currentAnimal === "dinosaur" || currentAnimal === "cheetah") {
+    playAnimalSound(currentAnimal);
+    return;
+  }
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
     soundStatus.textContent = "Dieser Browser unterstützt die Tierstimme leider nicht.";
     return;
@@ -226,6 +263,49 @@ function speakHop() {
   } catch (error) {
     currentSpeech = null;
     soundStatus.textContent = "Die Tierstimme konnte nicht abgespielt werden.";
+  }
+}
+
+function playAnimalSound(animal) {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) {
+    soundStatus.textContent = "Dieser Browser unterstützt den Tierlaut leider nicht.";
+    return;
+  }
+  let context;
+  try {
+    context = new AudioContext();
+    const duration = animal === "dinosaur" ? 0.55 : 0.4;
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const noise = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const volume = context.createGain();
+    noise.buffer = buffer;
+    filter.type = animal === "dinosaur" ? "lowpass" : "highpass";
+    filter.frequency.value = animal === "dinosaur" ? 450 : 1800;
+    volume.gain.setValueAtTime(0, context.currentTime);
+    volume.gain.linearRampToValueAtTime(animal === "dinosaur" ? 0.45 : 0.12, context.currentTime + 0.04);
+    volume.gain.linearRampToValueAtTime(0, context.currentTime + duration);
+    noise.connect(filter).connect(volume).connect(context.destination);
+    noise.onended = () => {
+      if (context.state !== "closed") {
+        context.close().catch(() => { soundStatus.textContent = "Die Tonausgabe konnte nicht beendet werden."; });
+      }
+    };
+    noise.start();
+    if (context.state === "suspended") {
+      context.resume().catch(() => {
+        soundStatus.textContent = "Der Tierlaut konnte nicht abgespielt werden.";
+        context.close().catch(() => { soundStatus.textContent = "Die Tonausgabe konnte nicht beendet werden."; });
+      });
+    }
+  } catch (error) {
+    soundStatus.textContent = "Der Tierlaut konnte nicht abgespielt werden.";
+    if (context && context.state !== "closed") {
+      context.close().catch(() => { soundStatus.textContent = "Die Tonausgabe konnte nicht beendet werden."; });
+    }
   }
 }
 
@@ -306,11 +386,12 @@ function startGame() {
   }
   clearInterval(timer);
   clearTimeout(fireworksTimer);
+  clearTimeout(impactTimer);
   stopHopSpeech();
   closeVictorySound();
   soundStatus.textContent = "";
   fireworks.hidden = true;
-  rabbitPosition.classList.remove("victory");
+  rabbitPosition.classList.remove("victory", "hit");
   stopwatch.classList.remove("warning");
   timerCaption.textContent = "Maximal 3 Minuten";
   progress = 0;
@@ -318,6 +399,7 @@ function startGame() {
   mistakesText.textContent = "0";
   currentName = name;
   currentAnimal = document.querySelector('input[name="animal"]:checked').value;
+  currentOperation = document.querySelector('input[name="operation"]:checked').value;
   playing = true;
   setSetupDisabled(true);
   updateProgress();
@@ -346,25 +428,32 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
-  const correct = Number(answer.value) === left * right;
-  const solution = left * right;
+  const solution = currentOperation === "add" ? left + right : left * right;
+  const correct = Number(answer.value) === solution;
   if (!correct) {
     mistakes++;
     mistakesText.textContent = String(mistakes);
   }
+  const animal = animalFigures[currentAnimal];
+  clearTimeout(impactTimer);
+  animal.classList.remove("hop");
+  rabbitPosition.classList.remove("hit");
+  animal.getBoundingClientRect();
+  if (correct) {
+    animal.classList.add("hop");
+    speakHop();
+  } else {
+    rabbitPosition.classList.add("hit");
+    impactTimer = setTimeout(() => rabbitPosition.classList.remove("hit"), 650);
+  }
   progress = Math.max(0, Math.min(goal, progress + (correct ? 1 : -1)));
   updateProgress();
-  const animal = currentAnimal === "rabbit" ? rabbit : mouse;
-  animal.classList.remove("hop");
-  animal.getBoundingClientRect();
-  animal.classList.add("hop");
-  speakHop();
 
   if (progress === goal) {
     stopGame();
     updateTime(elapsed);
     timerCaption.textContent = "Geschafft!";
-    challengeHint.textContent = currentAnimal === "rabbit" ? "Das Häschen ist am Ziel!" : "Die Rennmaus ist am Ziel!";
+    challengeHint.textContent = `${animalNames[currentAnimal]} ist am Ziel!`;
     rabbitPosition.classList.add("victory");
     playVictorySound();
     fireworks.hidden = false;
@@ -379,15 +468,16 @@ form.addEventListener("submit", (event) => {
 
   showFeedback(correct
     ? "Richtig! Hopp, ein Stück nach vorne!"
-    : `Fast! ${left} × ${right} = ${solution}. Beim nächsten Mal klappt’s!`,
+    : `Fast! ${left} ${currentOperation === "add" ? "+" : "×"} ${right} = ${solution}. Beim nächsten Mal klappt’s!`,
   correct ? "success" : "error");
   nextQuestion();
 });
 
 startButton.addEventListener("click", startGame);
 animals.forEach(animal => animal.addEventListener("change", selectAnimal));
-const initialEntries = readLeaderboard();
-if (initialEntries !== null) {
-  initialEntries.sort((a, b) => a.tenths - b.tenths || a.mistakes - b.mistakes);
-  renderLeaderboard(initialEntries.slice(0, 10));
-}
+operations.forEach(operation => operation.addEventListener("change", () => {
+  document.querySelector(`input[name="ranking"][value="${operation.value}"]`).checked = true;
+  showRanking(operation.value);
+}));
+rankings.forEach(ranking => ranking.addEventListener("change", () => showRanking(ranking.value)));
+showRanking("multiply");

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f5e9">
-  <title>Hasensprung · Das kleine 1×1</title>
+  <title>Hasensprung · Rechenspiel</title>
   <link rel="stylesheet" href="style.css">
   <script src="spiel.js" defer></script>
 </head>
@@ -15,7 +15,7 @@
         <span class="brand-icon" aria-hidden="true">✳</span>
         <span>hasensprung<span class="brand-dot">.</span></span>
       </a>
-      <span class="top-tag">DAS KLEINE 1×1 <span aria-hidden="true">✦</span></span>
+      <span class="top-tag">RECHNEN MACHT SPASS <span aria-hidden="true">✦</span></span>
     </header>
 
     <section class="intro">
@@ -27,7 +27,7 @@
       <div class="intro-note"><span aria-hidden="true">✽</span> Zusammen schaffen<br>wir das!</div>
     </section>
 
-    <section class="game" aria-label="Das Einmaleins-Spiel">
+    <section class="game" aria-label="Das Rechenspiel">
       <div class="game-heading">
         <div>
           <p class="section-label"><span class="status-dot"></span> DEIN ABENTEUER</p>
@@ -42,9 +42,16 @@
           <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Wie heißt du?">
         </div>
         <fieldset class="animal-choice">
+          <legend class="section-label">WÄHLE DEINE RECHENART</legend>
+          <label><input type="radio" name="operation" value="multiply" checked> <span>✕ Malnehmen</span></label>
+          <label><input type="radio" name="operation" value="add"> <span>＋ Addieren</span></label>
+        </fieldset>
+        <fieldset class="animal-choice">
           <legend class="section-label">WÄHLE DEIN TIER</legend>
           <label><input type="radio" name="animal" value="rabbit" checked> <span>🐰 Häschen</span></label>
           <label><input type="radio" name="animal" value="mouse"> <span>🐭 Rennmaus</span></label>
+          <label><input type="radio" name="animal" value="dinosaur"> <span>🦖 Dinosaurier</span></label>
+          <label><input type="radio" name="animal" value="cheetah"> <span>🐆 Gepard</span></label>
         </fieldset>
       </div>
 
@@ -68,6 +75,10 @@
           </div>
           <div class="rabbit-position" id="rabbit-position">
             <div class="rainbow" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="comic-impact" aria-hidden="true">
+              <svg class="comic-hammer" viewBox="0 0 64 64"><path d="M37 24 55 58 48 61 29 28Z" fill="#b4754d" stroke="#674b3e" stroke-width="2"/><rect x="10" y="12" width="38" height="19" rx="5" transform="rotate(-20 29 21)" fill="#8d9da2" stroke="#57676b" stroke-width="2.5"/><path d="M17 15l4 14" stroke="#dce8e7" stroke-width="3"/></svg>
+              <span class="comic-bam">BÄM!</span>
+            </div>
             <svg class="rabbit" id="rabbit" viewBox="0 0 112 112" role="img" aria-label="Hase">
               <ellipse cx="57" cy="104" rx="33" ry="5" fill="#66835f" opacity=".22"/>
               <ellipse cx="39" cy="29" rx="9" ry="27" transform="rotate(-17 39 29)" fill="#f8f3e7" stroke="#836d60" stroke-width="2.5"/>
@@ -101,6 +112,34 @@
               <circle cx="64" cy="46" r="2.6" fill="#51443e"/>
               <ellipse cx="55.5" cy="54" rx="3.5" ry="2.5" fill="#c77f79"/>
               <path d="M55.5 56.5c0 3-3 4-5 2m5-2c0 3 3 4 5 2M42 54l-9-2m9 6-9 2m35-6 9-2m-9 6 9 2" fill="none" stroke="#836d60" stroke-width="1.5" stroke-linecap="round"/>
+              <ellipse cx="39" cy="98" rx="12" ry="5" fill="#f3e4cb" stroke="#836d60" stroke-width="2"/>
+              <ellipse cx="69" cy="98" rx="12" ry="5" fill="#f3e4cb" stroke="#836d60" stroke-width="2"/>
+            </svg>
+            <svg class="rabbit" id="dinosaur" viewBox="0 0 112 112" role="img" aria-label="Dinosaurier" hidden>
+              <ellipse cx="57" cy="104" rx="33" ry="5" fill="#66835f" opacity=".22"/>
+              <path d="M37 78Q18 89 12 70Q13 98 43 94" fill="#78b88d" stroke="#527b65" stroke-width="2.5"/>
+              <path d="M32 63l-8-7 11 1-3-10 11 6" fill="#e7b46d" stroke="#527b65" stroke-width="2"/>
+              <ellipse cx="55" cy="78" rx="25" ry="23" fill="#8bc79a" stroke="#527b65" stroke-width="2.5"/>
+              <ellipse cx="57" cy="87" rx="14" ry="12" fill="#d5e9ba"/>
+              <path d="M39 50Q37 25 61 24Q80 23 80 38Q96 39 94 52Q92 65 67 64L53 64Q41 62 39 50Z" fill="#8bc79a" stroke="#527b65" stroke-width="2.5"/>
+              <circle cx="64" cy="40" r="3" fill="#40584a"/><circle cx="85" cy="48" r="1.8" fill="#527b65"/>
+              <path d="M77 56q7 4 14 0" fill="none" stroke="#527b65" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="42" cy="98" rx="12" ry="5" fill="#a8d7a8" stroke="#527b65" stroke-width="2"/>
+              <ellipse cx="69" cy="98" rx="12" ry="5" fill="#a8d7a8" stroke="#527b65" stroke-width="2"/>
+            </svg>
+            <svg class="rabbit" id="cheetah" viewBox="0 0 112 112" role="img" aria-label="Gepard" hidden>
+              <ellipse cx="57" cy="104" rx="33" ry="5" fill="#66835f" opacity=".22"/>
+              <path d="M30 80Q7 89 16 69" fill="none" stroke="#a27c54" stroke-width="6" stroke-linecap="round"/>
+              <ellipse cx="53" cy="79" rx="27" ry="24" fill="#e5b774" stroke="#836d60" stroke-width="2.5"/>
+              <circle cx="39" cy="32" r="11" fill="#e5b774" stroke="#836d60" stroke-width="2.5"/>
+              <circle cx="73" cy="32" r="11" fill="#e5b774" stroke="#836d60" stroke-width="2.5"/>
+              <circle cx="39" cy="32" r="5" fill="#a88668"/><circle cx="73" cy="32" r="5" fill="#a88668"/>
+              <circle cx="56" cy="49" r="23" fill="#efc787" stroke="#836d60" stroke-width="2.5"/>
+              <circle cx="48" cy="45" r="2.6" fill="#51443e"/><circle cx="65" cy="45" r="2.6" fill="#51443e"/>
+              <path d="M48 49l-3 9m20-9 3 9" stroke="#765945" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="56" cy="55" rx="4" ry="3" fill="#765945"/>
+              <path d="M56 58c0 3-3 4-5 2m5-2c0 3 3 4 5 2" fill="none" stroke="#836d60" stroke-width="1.5" stroke-linecap="round"/>
+              <g fill="#9b754f"><circle cx="36" cy="75" r="3"/><circle cx="46" cy="69" r="2.5"/><circle cx="67" cy="72" r="3"/><circle cx="76" cy="82" r="2.5"/><circle cx="48" cy="85" r="2.5"/><circle cx="61" cy="91" r="3"/></g>
               <ellipse cx="39" cy="98" rx="12" ry="5" fill="#f3e4cb" stroke="#836d60" stroke-width="2"/>
               <ellipse cx="69" cy="98" rx="12" ry="5" fill="#f3e4cb" stroke="#836d60" stroke-width="2"/>
             </svg>
@@ -155,6 +194,11 @@
         <div><p class="section-label">KLEINE RECHENPROFIS</p><h2 id="leaderboard-title">Die Top 10 <span aria-hidden="true">✦</span></h2></div>
         <p>Die schnellste Zeit gewinnt. Bei Gleichstand zählen die Fehlversuche.</p>
       </div>
+      <fieldset class="animal-choice ranking-choice">
+        <legend class="section-label">BESTENLISTE FÜR</legend>
+        <label><input type="radio" name="ranking" value="multiply" checked> <span>✕ Malnehmen</span></label>
+        <label><input type="radio" name="ranking" value="add"> <span>＋ Addieren</span></label>
+      </fieldset>
       <p class="leaderboard-status" id="leaderboard-status" aria-live="polite"></p>
       <table id="leaderboard-table" hidden>
         <thead><tr><th scope="col">Platz</th><th scope="col">Name</th><th scope="col">Zeit</th><th scope="col">Fehlversuche</th></tr></thead>

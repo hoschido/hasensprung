@@ -35,7 +35,7 @@ h2 { font-size: 21px; letter-spacing: -.5px; margin: 6px 0 0; }
 .player-name { display: grid; gap: 7px; flex: 1 1 180px; }
 .player-name input { width: 100%; max-width: 290px; height: 42px; padding: 0 12px; color: #304a3b; background: #f6f9f3; border: 1px solid #dfeadd; border-radius: 10px; }
 .player-name input:focus { outline: 3px solid #d9eadd; border-color: #709b79; }
-.animal-choice { border: 0; margin: 0; padding: 0; display: flex; gap: 8px; }
+.animal-choice { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .animal-choice legend { margin-bottom: 7px; }
 .animal-choice label { position: relative; cursor: pointer; }
 .animal-choice input { position: absolute; opacity: 0; }
@@ -74,6 +74,17 @@ h2 { font-size: 21px; letter-spacing: -.5px; margin: 6px 0 0; }
 .rabbit[hidden] { display: none; }
 .rabbit.hop { animation: hop .65s ease-in-out; }
 @keyframes hop { 50% { transform: translateY(-30px) rotate(-7deg); } }
+.rabbit-position.hit { transition-delay: .2s; }
+.rabbit-position.hit .rabbit:not([hidden]) { animation: bonk .65s ease-out; }
+@keyframes bonk { 0%, 25%, 100% { transform: none; } 40% { transform: rotate(-20deg) scale(.92, 1.05); } 70% { transform: rotate(9deg); } }
+.comic-impact { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.comic-hammer, .comic-bam { position: absolute; opacity: 0; }
+.comic-hammer { right: -28px; top: -32px; width: 62px; height: 62px; transform-origin: 80% 80%; }
+.comic-bam { display: grid; place-items: center; left: -38px; top: -53px; width: 75px; height: 55px; background: #ffe579; color: #b74945; font: 900 14px "Trebuchet MS", sans-serif; clip-path: polygon(50% 0,60% 24%,80% 4%,78% 32%,100% 30%,82% 50%,100% 68%,76% 68%,81% 94%,59% 77%,48% 100%,38% 77%,15% 91%,22% 67%,0 64%,19% 46%,2% 28%,28% 30%,22% 5%,41% 23%); }
+.rabbit-position.hit .comic-hammer { animation: hammer-strike .65s ease-out; }
+.rabbit-position.hit .comic-bam { animation: bam .65s ease-out; }
+@keyframes hammer-strike { 0% { opacity: 0; transform: rotate(-55deg); } 15% { opacity: 1; } 35% { opacity: 1; transform: rotate(15deg); } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bam { 0%, 25% { opacity: 0; transform: scale(.4); } 35%, 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
 .rabbit-position.victory .rabbit:not([hidden]) { animation: hop .65s ease-in-out, takeoff 2.7s .65s ease-in-out forwards; }
 @keyframes takeoff {
   0%, 100% { transform: translate(0, 0) rotate(0); }
@@ -154,6 +165,7 @@ h2 { font-size: 21px; letter-spacing: -.5px; margin: 6px 0 0; }
 .leaderboard-heading h2 span { color: #e3b67d; }
 .leaderboard-heading > p, .leaderboard-note, .leaderboard-status { color: #859287; font-size: 12px; line-height: 1.5; }
 .leaderboard-heading > p { margin: 0; }
+.ranking-choice { margin-top: 20px; }
 .leaderboard-status { margin: 18px 0 0; }
 .leaderboard-status:empty { display: none; }
 .leaderboard table { width: 100%; border-collapse: collapse; margin-top: 18px; text-align: left; font-size: 13px; }
@@ -183,7 +195,8 @@ footer .heart { color: #df987f; } footer span:last-child { letter-spacing: 0; fo
 }
 @media (prefers-reduced-motion: reduce) {
   .rabbit-position { transition: none; }
-  .rabbit.hop, .rabbit-position.victory .rabbit:not([hidden]), .rabbit-position.victory .rainbow span, .fireworks span, .stopwatch.warning { animation: none; }
+  .rabbit.hop, .rabbit-position.hit .rabbit:not([hidden]), .rabbit-position.hit .comic-hammer, .rabbit-position.hit .comic-bam, .rabbit-position.victory .rabbit:not([hidden]), .rabbit-position.victory .rainbow span, .fireworks span, .stopwatch.warning { animation: none; }
+  .rabbit-position.hit .comic-hammer, .rabbit-position.hit .comic-bam { opacity: 1; }
   .rabbit-position.victory .rainbow span { opacity: .85; transform: translate(var(--x), var(--y)); }
   .stopwatch.warning { border-color: #da4a4a; background: #ffd9d9; }
 }
